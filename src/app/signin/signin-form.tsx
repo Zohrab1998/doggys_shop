@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { useI18n } from "@/i18n/client";
 
-export default function SignInForm() {
+export default function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
   const searchParams = useSearchParams();
   const { m } = useI18n();
   const callbackUrl = searchParams.get("callbackUrl") ?? "/";
@@ -36,17 +36,21 @@ export default function SignInForm() {
 
   return (
     <div className="mt-6">
-      <button
-        type="button"
-        onClick={() => signIn("google", { callbackUrl })}
-        className="flex w-full items-center justify-center gap-2 rounded-full border border-brand-navy/15 bg-white py-2.5 text-sm font-bold text-brand-navy transition hover:bg-brand-sky-light"
-      >
-        {m.auth.google}
-      </button>
+      {googleEnabled ? (
+        <>
+          <button
+            type="button"
+            onClick={() => signIn("google", { callbackUrl })}
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-brand-navy/15 bg-white py-2.5 text-sm font-bold text-brand-navy transition hover:bg-brand-sky-light"
+          >
+            {m.auth.google}
+          </button>
 
-      <div className="my-5 flex items-center gap-3 text-xs font-semibold text-brand-navy/40 uppercase">
-        <span className="h-px flex-1 bg-brand-navy/10" /> {m.auth.or} <span className="h-px flex-1 bg-brand-navy/10" />
-      </div>
+          <div className="my-5 flex items-center gap-3 text-xs font-semibold text-brand-navy/40 uppercase">
+            <span className="h-px flex-1 bg-brand-navy/10" /> {m.auth.or} <span className="h-px flex-1 bg-brand-navy/10" />
+          </div>
+        </>
+      ) : null}
 
       <form onSubmit={onSubmit} className="space-y-4">
         <div>

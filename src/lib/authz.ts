@@ -1,4 +1,5 @@
 import { getServerSession } from "next-auth";
+import { unstable_rethrow } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 
 export type SessionUser = {
@@ -19,7 +20,17 @@ export class AuthzError extends Error {
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
-  const session = await getServerSession(authOptions);
+  let session;
+  try {
+    session = await getServerSession(authOptions);
+  } catch (error) {
+    // Let Next.js's own control-flow signals (e.g. "this page is dynamic") through untouched.
+    unstable_rethrow(error);
+    // Usually a missing NEXTAUTH_SECRET in the hosting settings. Treat the visitor as signed
+    // out so browsing and guest checkout keep working, and make the cause easy to find.
+    console.error("[auth] Could not read the session — check NEXTAUTH_SECRET / NEXTAUTH_URL.", error);
+    return null;
+  }
   if (!session?.user?.id) {
     return null;
   }
