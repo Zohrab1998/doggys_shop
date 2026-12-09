@@ -19,6 +19,7 @@ const checkoutSchema = z.object({
   name: z.string().trim().max(120).optional(),
   email: z.union([z.literal(""), z.email()]).optional(),
   paymentMethod: z.enum(["CARD", "IDRAM"]),
+  agreed: z.literal(true),
 });
 
 export async function POST(req: Request) {
@@ -30,7 +31,11 @@ export async function POST(req: Request) {
     }
     const parsed = checkoutSchema.safeParse(await req.json());
     if (!parsed.success) {
-      return NextResponse.json({ ok: false, message: m.cart.needAddress }, { status: 400 });
+      const agreementMissing = parsed.error.issues.some((issue) => issue.path[0] === "agreed");
+      return NextResponse.json(
+        { ok: false, message: agreementMissing ? m.cart.needAgree : m.cart.needAddress },
+        { status: 400 },
+      );
     }
 
     const paymentMethod = parsed.data.paymentMethod;

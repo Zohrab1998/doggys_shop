@@ -109,6 +109,14 @@ export const en = {
     wishRemove: "Remove from wishlist",
   },
   cart: {
+    agreeBefore: "I have read and agree to the ",
+    agreeTerms: "terms of sale",
+    agreeAnd: " and the ",
+    agreeReturns: "return policy",
+    agreeAfter: ".",
+    needAgree: "Please confirm that you agree to the terms of sale and the return policy.",
+    deliveryWindow: "Order before {cutoff} — delivered today {window}.",
+    deliveryTomorrow: "Ordered now — delivered tomorrow {window}.",
     payWith: "Payment method",
     methodCard: "Bank card",
     methodCardHint: "Visa, Mastercard, ArCa",
@@ -206,6 +214,7 @@ export const en = {
     p2: "Browse the catalogue by animal, category, brand and price, and we will deliver your order free across Yerevan on orders from {min}.",
   },
   contact: {
+    details: "Our details",
     title: "Contact Us",
     intro: "Questions about an order or a product, or just want to say hi? Send us a message and we'll get back to you.",
     name: "Name",
@@ -226,7 +235,12 @@ export const en = {
     thanksNoOrder: "Your payment is being confirmed. You'll find the order under My orders.",
     myOrders: "My orders",
   },
+  legal: {
+    updated: "Last updated",
+  },
   footer: {
+    info: "Information",
+    contacts: "Contacts",
     weAccept: "We accept",
     tagline: "Carefully chosen supplies, food and care for dogs, cats, birds and hamsters.",
     quickLinks: "Quick links",

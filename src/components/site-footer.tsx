@@ -3,6 +3,9 @@ import { fmt } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { formatPrice } from "@/lib/catalog";
 import { MIN_ORDER_AMD } from "@/lib/delivery";
+import { BUSINESS } from "@/lib/business";
+import { LEGAL, LEGAL_SLUGS } from "@/legal/content";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 function InstagramIcon() {
   return (
@@ -22,19 +25,16 @@ function FacebookIcon() {
   );
 }
 
-function TwitterIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-      <path d="M22 5.9c-.7.3-1.5.5-2.3.6.8-.5 1.5-1.3 1.8-2.3-.8.5-1.7.8-2.6 1a4.1 4.1 0 0 0-7 3.7A11.6 11.6 0 0 1 3.5 4.6a4.1 4.1 0 0 0 1.3 5.5c-.6 0-1.3-.2-1.8-.5v.1c0 2 1.4 3.6 3.3 4a4.2 4.2 0 0 1-1.8.1 4.1 4.1 0 0 0 3.8 2.9A8.3 8.3 0 0 1 2 18.4a11.6 11.6 0 0 0 6.3 1.8c7.5 0 11.7-6.3 11.7-11.7v-.5c.8-.6 1.5-1.3 2-2.1Z" />
-    </svg>
-  );
-}
-
 export default async function SiteFooter() {
-  const { m } = await getI18n();
+  const { locale, m } = await getI18n();
+  const socials = [
+    { href: BUSINESS.social.instagram, label: "Instagram", Icon: InstagramIcon },
+    { href: BUSINESS.social.facebook, label: "Facebook", Icon: FacebookIcon },
+  ].filter((s) => s.href);
+
   return (
     <footer className="relative z-10 mt-16 bg-brand-navy text-sky-100">
-      <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 sm:grid-cols-3">
+      <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="text-lg font-extrabold text-white">Doggy&apos;s Shop</p>
           <p className="mt-2 text-sm text-sky-100/70">
@@ -67,22 +67,56 @@ export default async function SiteFooter() {
         </div>
 
         <div>
-          <p className="text-sm font-bold uppercase tracking-widest text-sky-100/80">{m.footer.followUs}</p>
-          <div className="mt-3 flex gap-4">
-            <span className="rounded-full bg-white/10 p-2 transition hover:bg-orange-500" title="Instagram">
-              <InstagramIcon />
-            </span>
-            <span className="rounded-full bg-white/10 p-2 transition hover:bg-orange-500" title="Facebook">
-              <FacebookIcon />
-            </span>
-            <span className="rounded-full bg-white/10 p-2 transition hover:bg-orange-500" title="Twitter">
-              <TwitterIcon />
-            </span>
-          </div>
+          <p className="text-sm font-bold uppercase tracking-widest text-sky-100/80">{m.footer.info}</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {LEGAL_SLUGS.map((slug) => (
+              <li key={slug}>
+                <Link href={`/${slug}`} className="transition hover:text-orange-400">
+                  {LEGAL[slug][locale].title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <p className="text-sm font-bold uppercase tracking-widest text-sky-100/80">{m.footer.contacts}</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li>
+              <a href={BUSINESS.phoneHref} className="flex items-center gap-2 transition hover:text-orange-400">
+                <Phone className="h-4 w-4 shrink-0" /> {BUSINESS.phone}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${BUSINESS.email}`} className="flex items-center gap-2 transition hover:text-orange-400">
+                <Mail className="h-4 w-4 shrink-0" /> {BUSINESS.email}
+              </a>
+            </li>
+            <li className="flex items-start gap-2 text-sky-100/80">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {BUSINESS.address[locale]}
+            </li>
+          </ul>
+          {socials.length > 0 ? (
+            <div className="mt-4 flex gap-3">
+              {socials.map(({ href, label, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={label}
+                  aria-label={label}
+                  className="rounded-full bg-white/10 p-2 transition hover:bg-orange-500"
+                >
+                  <Icon />
+                </a>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
       <p className="border-t border-white/10 py-4 text-center text-xs text-sky-100/50">
-        © {new Date().getFullYear()} Doggy&apos;s Shop. {m.footer.rights}
+        © {new Date().getFullYear()} Doggy&apos;s Shop · {BUSINESS.legalName[locale]} · {BUSINESS.tin} · {m.footer.rights}
       </p>
     </footer>
   );

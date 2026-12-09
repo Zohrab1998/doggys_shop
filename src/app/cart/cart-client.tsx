@@ -6,6 +6,7 @@ import ProductImage from "@/components/product-image";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/config";
 import { formatPrice } from "@/lib/catalog";
+import { nextDeliveryWindow } from "@/lib/business";
 import { MIN_ORDER_AMD, quoteDelivery } from "@/lib/delivery";
 
 type CartItem = {
@@ -50,6 +51,7 @@ export default function CartClient({
   paymentMethods: PaymentMethod[];
 }) {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(paymentMethods[0] ?? null);
+  const [agreed, setAgreed] = useState(false);
   const { m } = useI18n();
   const [items, setItems] = useState<CartItem[] | null>(null);
   const [address, setAddress] = useState("");
@@ -101,13 +103,17 @@ export default function CartClient({
       setMessage(m.cart.noPayment);
       return;
     }
+    if (!agreed) {
+      setMessage(m.cart.needAgree);
+      return;
+    }
     setCheckingOut(true);
     setMessage(null);
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ deliveryAddress: address, phone, name, email, paymentMethod }),
+        body: JSON.stringify({ deliveryAddress: address, phone, name, email, paymentMethod, agreed }),
       });
       const data = (await res.json()) as {
         ok: boolean;
@@ -153,6 +159,7 @@ export default function CartClient({
 
   const subtotal = items.reduce((sum, item) => sum + item.product.priceAmd * item.quantity, 0);
   const delivery = quoteDelivery(subtotal);
+  const deliverySlot = nextDeliveryWindow();
   const progress = Math.min(100, Math.round((subtotal / MIN_ORDER_AMD) * 100));
 
   return (
@@ -217,6 +224,11 @@ export default function CartClient({
               style={{ width: `${progress}%` }}
             />
           </div>
+          <p className="mt-2 text-xs text-brand-navy/70">
+            {deliverySlot.today
+              ? fmt(m.cart.deliveryWindow, { cutoff: deliverySlot.cutoff ?? "", window: deliverySlot.window })
+              : fmt(m.cart.deliveryTomorrow, { window: deliverySlot.window })}
+          </p>
         </div>
 
         <dl className="mt-5 space-y-1.5 text-brand-navy">
@@ -331,6 +343,21 @@ export default function CartClient({
             </div>
           )}
         </fieldset>
+
+        <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm text-brand-navy">
+          <input type="checkbox" className="mt-0.5 h-4 w-4" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+          <span>
+            {m.cart.agreeBefore}
+            <Link href="/terms" target="_blank" className="font-bold text-brand-blue underline">
+              {m.cart.agreeTerms}
+            </Link>
+            {m.cart.agreeAnd}
+            <Link href="/returns" target="_blank" className="font-bold text-brand-blue underline">
+              {m.cart.agreeReturns}
+            </Link>
+            {m.cart.agreeAfter}
+          </span>
+        </label>
 
         <button
           type="button"
