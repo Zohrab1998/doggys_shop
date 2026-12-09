@@ -36,6 +36,13 @@ enum PaymentStatus {
   FAILED
 }
 
+enum PaymentMethod {
+  /// Bank card through the ArCa payment gateway (Visa, Mastercard, ArCa)
+  CARD
+  /// Idram wallet
+  IDRAM
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -168,13 +175,18 @@ model OrderItem {
 }
 
 model Payment {
-  id                      String        @id @default(cuid())
-  orderId                 String        @unique
-  status                  PaymentStatus @default(REQUIRES_ACTION)
-  stripeCheckoutSessionId String?
-  stripePaymentIntentId   String?
-  amountAmd               Int
-  createdAt               DateTime      @default(now())
+  id        String        @id @default(cuid())
+  orderId   String        @unique
+  method    PaymentMethod
+  status    PaymentStatus @default(REQUIRES_ACTION)
+  amountAmd Int
+  /// Card payments: the order id the ArCa gateway gave this payment.
+  providerOrderId       String? @unique
+  /// Idram: the transaction id; card: the authorization code. For finding the payment
+  /// in the bank's or Idram's records.
+  providerTransactionId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 }

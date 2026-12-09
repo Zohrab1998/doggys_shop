@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { formatPrice } from "@/lib/catalog";
 import { getSessionUser } from "@/lib/authz";
+import { syncRecentCardPayments } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import OrderStatusActions from "./order-status-actions";
 
@@ -12,9 +13,14 @@ export default async function AdminOrdersPage() {
     redirect("/signin?callbackUrl=/admin/orders");
   }
 
+  // Card payments where the customer closed the browser before coming back from the bank.
+  await syncRecentCardPayments();
+
   const orders = await prisma.order.findMany({
+    // Unpaid checkouts are not real orders yet; they stay out of the list.
+    where: { status: { not: "PENDING_PAYMENT" } },
     orderBy: { createdAt: "desc" },
-    include: { items: true, user: { select: { name: true, email: true } } },
+    include: { items: true, payment: true, user: { select: { name: true, email: true } } },
   });
 
   return (
@@ -32,6 +38,8 @@ export default async function AdminOrdersPage() {
                   {order.user?.name ?? order.customerName ?? order.user?.email ?? order.customerEmail ?? "Guest"}
                   {order.userId ? "" : " (guest)"} · {order.items.length} item(s) ·{" "}
                   {formatPrice(order.totalAmd)}
+                  {order.payment ? ` · ${order.payment.method === "IDRAM" ? "Idram" : "Card"}` : ""}
+                  {order.payment?.providerTransactionId ? ` (${order.payment.providerTransactionId})` : ""}
                 </p>
                 <p className="text-sm text-brand-navy/60">
                   {order.deliveryAddress} · {order.phone}

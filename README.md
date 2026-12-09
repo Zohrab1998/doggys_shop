@@ -6,7 +6,7 @@ Toys / Medicine / Food / Hygiene / Accessories sub-categories.
 - Next.js App Router + TypeScript + Tailwind
 - Postgres + Prisma
 - Built so far: Home, Shop (search, filters, per-animal colors and banner), product pages,
-  cart and checkout with or without an account, wishlist, order history with "buy again", and
+  cart and checkout with or without an account (bank card via ArCa, Idram), wishlist, order history with "buy again", and
   an owner-only admin area (sales dashboard, products, orders)
 
 ## Prerequisites
@@ -57,6 +57,26 @@ EN / ՀԱՅ / РУ buttons in the header. All texts live in `src/i18n/` (`en.ts`
 — same keys in each). Product names and descriptions are shown as typed in the admin page
 (English for now), and the admin area itself is in English.
 
+## Payments
+
+Two payment methods, each switched on by its settings in the hosting's environment variables
+(a method without settings simply doesn't appear at checkout):
+
+**Bank card (Visa, Mastercard, ArCa)** — ArCa payment gateway, see `src/lib/payments/arca.ts`.
+Set `ARCA_API_URL` (e.g. `https://<host>/payment/rest`), `ARCA_USERNAME`, `ARCA_PASSWORD` from
+the bank. Start with the bank's test address. No address needs registering with the bank: the
+return address is sent with every payment (`/api/payments/arca/return`).
+
+**Idram** — see `src/lib/payments/idram.ts`. Set `IDRAM_ACCOUNT_ID` and `IDRAM_SECRET_KEY`, and
+give Idram these three addresses (with the real domain once it is connected):
+
+- RESULT_URL: `https://<site>/api/payments/idram/result`
+- SUCCESS_URL: `https://<site>/api/payments/idram/success`
+- FAIL_URL: `https://<site>/api/payments/idram/fail`
+
+An order counts as paid only after the gateway or Idram confirms it to the server; the
+address a customer lands on proves nothing by itself.
+
 ## Delivery rule
 
 `src/lib/delivery.ts` holds the rule in one place: delivery within Yerevan only, free, with a
@@ -69,7 +89,7 @@ EN / ՀԱՅ / РУ buttons in the header. All texts live in `src/i18n/` (`en.ts`
 - `src/app/shop/` — shop page with search, filters and pagination; `shop-banner.tsx` is the
   colored banner with the animated animal; `[slug]/page.tsx` is the product page
 - `src/app/admin/` — admin area (`products/` and `orders/`); API under `src/app/api/admin/`
-- `src/app/cart/`, `src/app/api/checkout/` — cart and Stripe checkout
+- `src/app/cart/`, `src/app/api/checkout/`, `src/app/api/payments/` — cart, checkout and payment callbacks
 - `src/app/wishlist/`, `src/components/wishlist.tsx` — saved products (signed-in customers)
 - `src/lib/cart-owner.ts` — account carts and guest carts (cookie-based)
 - `src/lib/reports.ts` — monthly sales figures for the dashboard

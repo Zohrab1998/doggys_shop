@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/authz";
 import { ANIMAL_TYPE_OPTIONS, formatPrice } from "@/lib/catalog";
-import { ORDER_STATUS_LABEL } from "@/lib/orders";
+import { ORDER_STATUS_LABEL, syncRecentCardPayments } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import {
   formatShopDateTime,
@@ -56,6 +56,8 @@ export default async function AdminDashboardPage({
   if (!user || !user.isAdmin) {
     redirect("/signin?callbackUrl=/admin");
   }
+
+  await syncRecentCardPayments();
 
   const currentMonth = monthKeyOf(new Date());
   const requested = parseMonthKey((await searchParams).month);

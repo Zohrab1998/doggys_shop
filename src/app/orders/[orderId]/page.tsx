@@ -5,8 +5,7 @@ import { fmt } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { formatPrice } from "@/lib/catalog";
 import { getSessionUser } from "@/lib/authz";
-import { isStripeConfigured } from "@/lib/stripe";
-import { syncOrderFromCheckoutSession } from "@/lib/orders";
+import { syncCardPayment } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 
 export const metadata = { title: "Order — Doggy's Shop" };
@@ -16,20 +15,19 @@ export default async function OrderDetailPage({
   searchParams,
 }: {
   params: Promise<{ orderId: string }>;
-  searchParams: Promise<{ session_id?: string; token?: string }>;
+  searchParams: Promise<{ token?: string }>;
 }) {
   const user = await getSessionUser();
   const { m } = await getI18n();
 
   const { orderId } = await params;
-  const { session_id: sessionId, token } = await searchParams;
+  const { token } = await searchParams;
 
-  if (sessionId && isStripeConfigured()) {
-    try {
-      await syncOrderFromCheckoutSession(orderId, sessionId);
-    } catch {
-      // best-effort fallback; the webhook is the source of truth
-    }
+  // A card payment still waiting for its result: ask the gateway (best effort).
+  try {
+    await syncCardPayment(orderId);
+  } catch (error) {
+    console.error("[orders] card status check failed", error);
   }
 
   const order = await prisma.order.findUnique({
@@ -98,9 +96,16 @@ export default async function OrderDetailPage({
       )}
 
       {order.status === "PENDING_PAYMENT" ? (
-        <p className="mt-4 text-sm text-brand-navy/60">
-          {m.orders.pending}
-        </p>
+        order.payment?.status === "FAILED" ? (
+          <p className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-800">
+            {m.orders.paymentFailed}{" "}
+            <Link href="/cart" className="font-bold underline">
+              {m.payment.backToCart}
+            </Link>
+          </p>
+        ) : (
+          <p className="mt-4 text-sm text-brand-navy/60">{m.orders.paymentPending}</p>
+        )
       ) : null}
     </div>
   );

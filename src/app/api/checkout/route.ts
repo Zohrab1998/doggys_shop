@@ -5,9 +5,12 @@ import { getCartOwner } from "@/lib/cart-owner";
 import { fmt } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { formatPrice } from "@/lib/catalog";
-import { DELIVERY_AREA, MIN_ORDER_AMD, quoteDelivery } from "@/lib/delivery";
+import { MIN_ORDER_AMD, quoteDelivery } from "@/lib/delivery";
+import { isCardPaymentConfigured, registerCardPayment } from "@/lib/payments/arca";
+import { idramPaymentForm, isIdramConfigured } from "@/lib/payments/idram";
+import { markPaymentFailed } from "@/lib/orders";
+import { siteUrl } from "@/lib/site-url";
 import { prisma } from "@/lib/prisma";
-import { appBaseUrl, getStripe } from "@/lib/stripe";
 
 const checkoutSchema = z.object({
   deliveryAddress: z.string().trim().min(1).max(500),
@@ -15,11 +18,12 @@ const checkoutSchema = z.object({
   // Only needed for guests; signed-in customers use their account details.
   name: z.string().trim().max(120).optional(),
   email: z.union([z.literal(""), z.email()]).optional(),
+  paymentMethod: z.enum(["CARD", "IDRAM"]),
 });
 
 export async function POST(req: Request) {
   try {
-    const { m } = await getI18n();
+    const { locale, m } = await getI18n();
     const owner = await getCartOwner();
     if (!owner) {
       return NextResponse.json({ ok: false, message: m.cart.empty }, { status: 400 });
@@ -27,6 +31,12 @@ export async function POST(req: Request) {
     const parsed = checkoutSchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json({ ok: false, message: m.cart.needAddress }, { status: 400 });
+    }
+
+    const paymentMethod = parsed.data.paymentMethod;
+    const methodAvailable = paymentMethod === "CARD" ? isCardPaymentConfigured() : isIdramConfigured();
+    if (!methodAvailable) {
+      return NextResponse.json({ ok: false, message: m.cart.noPayment }, { status: 400 });
     }
 
     const customerName = owner.kind === "user" ? owner.user.name : parsed.data.name;
@@ -90,53 +100,32 @@ export async function POST(req: Request) {
       },
     });
 
-    const stripe = getStripe();
-    const base = appBaseUrl();
+    await prisma.payment.create({ data: { orderId: order.id, method: paymentMethod, amountAmd: totalAmd } });
 
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      customer_email: customerEmail || undefined,
-      line_items: [
-        ...cartItems.map((item) => ({
-          quantity: item.quantity,
-          price_data: {
-            currency: "amd",
-            // Stripe wants amounts in the smallest currency unit, which for AMD is 1/100 dram.
-            unit_amount: item.product.priceAmd * 100,
-            product_data: { name: item.product.name },
-          },
-        })),
-        ...(delivery.feeAmd > 0
-          ? [
-              {
-                quantity: 1,
-                price_data: {
-                  currency: "amd",
-                  unit_amount: delivery.feeAmd * 100,
-                  product_data: { name: `Delivery (${DELIVERY_AREA})` },
-                },
-              },
-            ]
-          : []),
-      ],
-      metadata: { orderId: order.id },
-      success_url: `${base}/orders/${order.id}?token=${accessToken}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${base}/cart`,
-    });
+    const description = `Doggy's Shop #${order.id.slice(0, 8)}`;
+    // The order page link (with the guest's secret token) — the browser keeps it so it can find
+    // the order again after the payment page.
+    const orderLink = { id: order.id, token: accessToken };
 
-    if (!session.url) {
-      return NextResponse.json({ ok: false, message: "Stripe did not return a checkout URL." }, { status: 502 });
+    if (paymentMethod === "IDRAM") {
+      const form = idramPaymentForm({ billNo: order.id, amountAmd: totalAmd, description, locale });
+      return NextResponse.json({ ok: true, order: orderLink, idram: form });
     }
 
-    await prisma.payment.create({
-      data: {
-        orderId: order.id,
+    try {
+      const card = await registerCardPayment({
+        orderNumber: order.id,
         amountAmd: totalAmd,
-        stripeCheckoutSessionId: session.id,
-      },
-    });
-
-    return NextResponse.json({ ok: true, checkoutUrl: session.url });
+        returnUrl: `${siteUrl()}/api/payments/arca/return`,
+        description,
+        locale,
+      });
+      await prisma.payment.update({ where: { orderId: order.id }, data: { providerOrderId: card.gatewayOrderId } });
+      return NextResponse.json({ ok: true, order: orderLink, redirectUrl: card.paymentPageUrl });
+    } catch (error) {
+      await markPaymentFailed(order.id);
+      throw error;
+    }
   } catch (error) {
     // Details go to the server log; customers get a plain message.
     console.error("[checkout] failed", error);

@@ -21,7 +21,35 @@ type CartItem = {
   };
 };
 
-export default function CartClient({ isGuest }: { isGuest: boolean }) {
+type PaymentMethod = "CARD" | "IDRAM";
+
+const LAST_ORDER_KEY = "doggys:last-order";
+
+/** Sends the browser to Idram with the fields the shop's server prepared. */
+function postToIdram(idram: { action: string; fields: Record<string, string> }) {
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = idram.action;
+  for (const [name, value] of Object.entries(idram.fields)) {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
+  }
+  document.body.appendChild(form);
+  form.submit();
+}
+
+export default function CartClient({
+  isGuest,
+  paymentMethods,
+}: {
+  isGuest: boolean;
+  /** Payment methods switched on in the hosting settings. */
+  paymentMethods: PaymentMethod[];
+}) {
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(paymentMethods[0] ?? null);
   const { m } = useI18n();
   const [items, setItems] = useState<CartItem[] | null>(null);
   const [address, setAddress] = useState("");
@@ -69,19 +97,39 @@ export default function CartClient({ isGuest }: { isGuest: boolean }) {
       setMessage(m.cart.needContact);
       return;
     }
+    if (!paymentMethod) {
+      setMessage(m.cart.noPayment);
+      return;
+    }
     setCheckingOut(true);
     setMessage(null);
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ deliveryAddress: address, phone, name, email }),
+        body: JSON.stringify({ deliveryAddress: address, phone, name, email, paymentMethod }),
       });
-      const data = (await res.json()) as { ok: boolean; checkoutUrl?: string; message?: string };
-      if (!res.ok || !data.ok || !data.checkoutUrl) {
+      const data = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+        order?: { id: string; token: string };
+        redirectUrl?: string;
+        idram?: { action: string; fields: Record<string, string> };
+      };
+      if (!res.ok || !data.ok || (!data.redirectUrl && !data.idram)) {
         throw new Error(data.message ?? m.cart.checkoutFailed);
       }
-      window.location.href = data.checkoutUrl;
+      // Remember the order, so the page Idram returns to can open it (guests have no account).
+      try {
+        localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(data.order));
+      } catch {
+        // Private browsing: the customer can still find the order through the confirmation email.
+      }
+      if (data.idram) {
+        postToIdram(data.idram);
+      } else if (data.redirectUrl) {
+        window.location.href = data.redirectUrl;
+      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : m.cart.checkoutFailed);
       setCheckingOut(false);
@@ -247,10 +295,47 @@ export default function CartClient({ isGuest }: { isGuest: boolean }) {
           </div>
         </div>
 
+        <fieldset className="mt-5">
+          <legend className="text-xs font-semibold tracking-wider text-brand-navy/60 uppercase">{m.cart.payWith}</legend>
+          {paymentMethods.length === 0 ? (
+            <p className="mt-2 rounded-xl bg-brand-sky p-3 text-sm text-brand-navy">{m.cart.noPayment}</p>
+          ) : (
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {paymentMethods.map((method) => {
+                const selected = method === paymentMethod;
+                return (
+                  <label
+                    key={method}
+                    className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 bg-white p-3 transition ${
+                      selected ? "border-brand-blue" : "border-transparent ring-1 ring-brand-blue/15"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment-method"
+                      className="mt-1"
+                      checked={selected}
+                      onChange={() => setPaymentMethod(method)}
+                    />
+                    <span>
+                      <span className="block font-bold text-brand-navy">
+                        {method === "CARD" ? m.cart.methodCard : m.cart.methodIdram}
+                      </span>
+                      <span className="block text-xs text-brand-navy/60">
+                        {method === "CARD" ? m.cart.methodCardHint : m.cart.methodIdramHint}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+        </fieldset>
+
         <button
           type="button"
           onClick={onCheckout}
-          disabled={checkingOut || !delivery.allowed}
+          disabled={checkingOut || !delivery.allowed || !paymentMethod}
           className="mt-5 w-full rounded-full bg-brand-orange py-3 font-bold text-white transition hover:bg-brand-orange-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {checkingOut
