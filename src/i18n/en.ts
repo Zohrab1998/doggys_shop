@@ -11,6 +11,7 @@ export const en = {
   nav: {
     shop: "Shop",
     about: "About",
+    grooming: "Grooming",
     contact: "Contact",
     searchPlaceholder: "Search products",
     search: "Search",
@@ -207,6 +208,22 @@ export const en = {
   wishlist: {
     title: "Your wishlist",
     empty: "Nothing saved yet. Tap the heart on any product to keep it here.",
+  },
+  grooming: {
+    metaTitle: "Grooming — Doggy's Shop",
+    title: "Grooming at Doggy's Shop",
+    intro: "Bathing, haircuts, nail trimming and ear cleaning by our groomer, in our own grooming room in Yerevan.",
+    contactTitle: "Contact us to book grooming",
+    contactText: "Call or write to us and we will find a time for your pet.",
+    call: "Call {phone}",
+    email: "Email us",
+    message: "Send a message",
+    bookingSoon: "Online booking coming soon",
+    roomTitle: "Our grooming room",
+    beforeAfterTitle: "Before and after",
+    before: "Before",
+    after: "After",
+    photosSoon: "Photos coming soon",
   },
   about: {
     title: "About Us",

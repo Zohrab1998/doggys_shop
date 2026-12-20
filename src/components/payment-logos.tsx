@@ -1,14 +1,14 @@
 /**
- * Payment method logos (the bank and Idram require them on the site).
- *
- * Official logo files go in /public/payments/. Set `file` once a method's file is there;
- * until then the method's name is shown as plain text.
+ * Payment method logos (the bank and Idram require them on the site). The files in
+ * /public/payments/ are the official logos: Visa and Mastercard from their brand marks,
+ * ArCa and Idram as published on arca.am and idram.am. Idram's logo has white lettering, so
+ * it sits on a dark badge.
  */
-const METHODS: { name: string; file?: string }[] = [
-  { name: "Visa" },
-  { name: "Mastercard" },
-  { name: "ArCa" },
-  { name: "Idram" },
+const METHODS: { name: string; file: string; dark?: boolean }[] = [
+  { name: "Visa", file: "visa.svg" },
+  { name: "Mastercard", file: "mastercard.svg" },
+  { name: "ArCa", file: "arca.svg" },
+  { name: "Idram", file: "idram.svg", dark: true },
 ];
 
 export default function PaymentLogos({ label }: { label: string }) {
@@ -18,15 +18,13 @@ export default function PaymentLogos({ label }: { label: string }) {
       {METHODS.map((method) => (
         <span
           key={method.name}
-          className="flex h-9 min-w-16 items-center justify-center rounded-md bg-white px-2.5 shadow-sm"
+          className={`flex h-9 min-w-16 items-center justify-center rounded-md px-2.5 shadow-sm ${
+            method.dark ? "bg-[#0d2238] ring-1 ring-white/20" : "bg-white"
+          }`}
           title={method.name}
         >
-          {method.file ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/payments/${method.file}`} alt={method.name} className="h-6 w-auto max-w-20 object-contain" />
-          ) : (
-            <span className="text-xs font-extrabold text-slate-700">{method.name}</span>
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/payments/${method.file}`} alt={method.name} className="h-5 w-auto max-w-20 object-contain" />
         </span>
       ))}
     </div>

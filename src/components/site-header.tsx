@@ -13,6 +13,7 @@ export default async function SiteHeader() {
   const navLinks = [
     { href: "/shop", label: m.nav.shop },
     ...ANIMAL_TYPE_OPTIONS.map((a) => ({ href: `/shop?animalType=${a.value}`, label: m.animals[a.value].label })),
+    { href: "/grooming", label: m.nav.grooming },
     { href: "/about", label: m.nav.about },
     { href: "/contact", label: m.nav.contact },
   ];

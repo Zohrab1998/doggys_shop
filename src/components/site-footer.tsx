@@ -55,6 +55,11 @@ export default async function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/grooming" className="transition hover:text-orange-400">
+                {m.nav.grooming}
+              </Link>
+            </li>
+            <li>
               <Link href="/about" className="transition hover:text-orange-400">
                 {m.nav.about}
               </Link>
