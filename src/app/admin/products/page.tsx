@@ -92,6 +92,14 @@ export default async function AdminProductsPage({
                       {product.brand ? ` · ${product.brand.name}` : ""}
                     </p>
                   </div>
+                  {!product.nameHy?.trim() || !product.nameRu?.trim() ? (
+                    <span
+                      className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800"
+                      title="Add the Armenian and Russian names: the bank and Idram require every language."
+                    >
+                      Needs ՀԱՅ/РУ
+                    </span>
+                  ) : null}
                   {!product.inStock ? (
                     <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-700">Out of stock</span>
                   ) : null}

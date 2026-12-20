@@ -201,9 +201,15 @@ model Brand {
 
 model Product {
   id          String  @id @default(cuid())
+  /// English name (default language).
   name        String
+  /// Armenian and Russian names; empty = the English name is shown.
+  nameHy      String?
+  nameRu      String?
   slug        String  @unique
   description String?
+  descriptionHy String?
+  descriptionRu String?
 
   /// Whole Armenian Dram (AMD has no practical subunit in everyday pricing).
   priceAmd Int

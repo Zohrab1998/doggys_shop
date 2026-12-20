@@ -12,7 +12,11 @@ export async function POST(req: Request) {
       data: {
         name: input.name,
         slug: await uniqueSlug(input.name),
+        nameHy: input.nameHy || null,
+        nameRu: input.nameRu || null,
         description: input.description || null,
+        descriptionHy: input.descriptionHy || null,
+        descriptionRu: input.descriptionRu || null,
         priceAmd: input.priceAmd,
         animalType: input.animalType,
         category: input.category,

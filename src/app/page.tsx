@@ -47,22 +47,23 @@ export default async function HomePage() {
       {/* ===== HERO ===== */}
       <section className="relative -mt-[72px] overflow-hidden sm:-mt-24 bg-gradient-to-b from-brand-sky-light via-brand-sky-wave to-brand-sky pt-24">
         <HeroDecor badgeDelivery={m.home.perkDeliveryTitle} badgeCare={m.home.perkCareTitle} />
-        <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pt-10 pb-14 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:pt-14">
+        {/* On phones the photo comes first, so the animals are the first thing visitors see. */}
+        <div className="relative mx-auto grid max-w-7xl gap-6 px-4 pt-2 pb-14 sm:gap-10 sm:px-6 sm:pt-6 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-12 lg:pt-10">
           <div>
             <p className="flex items-center gap-2 text-sm font-bold tracking-[0.2em] text-brand-blue uppercase">
               <Paw className="h-6 w-6 -rotate-12 text-brand-orange" />
               {m.home.welcome}
             </p>
-            <h1 className="mt-3 text-5xl leading-[1.05] font-extrabold text-brand-orange sm:text-6xl">
+            <h1 className="mt-3 text-4xl leading-[1.05] font-extrabold text-brand-orange sm:text-5xl lg:text-6xl">
               {m.home.titleLine1}
               <br />
               {m.home.titleLine2}
             </h1>
-            <p className="mt-5 max-w-md text-lg text-brand-navy/80">
+            <p className="mt-4 max-w-md text-base text-brand-navy/80 sm:mt-5 sm:text-lg">
               {m.home.intro}
             </p>
 
-            <div className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:gap-4">
+            <div className="mt-6 grid max-w-xl grid-cols-2 gap-3 sm:mt-8 sm:gap-4">
               {ANIMAL_TYPE_OPTIONS.map((animal) => (
                 <Link
                   key={animal.value}
@@ -98,15 +99,16 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* The four pets, cut out of their studio photo, standing on a darker blue shape. The
+          {/* The pets together, cut out of their studio photo, on the darker blue shape. The
               free-delivery banner overlaps the bottom edge of the photo. */}
-          <div className="relative mb-4 self-end lg:mb-6 [&_img]:block">
+          <div className="relative order-first mx-auto w-full max-w-xl self-end lg:order-none lg:mb-6 lg:max-w-none [&_img]:block">
             <HeroBlob />
             <Image
-              src="/hero/pets-standing.webp"
+              src="/hero/pets-hero.webp"
               alt={m.home.heroAlt}
-              width={1140}
-              height={672}
+              width={1073}
+              height={705}
+              quality={95}
               priority
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="relative h-auto w-full drop-shadow-[0_12px_16px_rgba(11,68,112,0.25)]"

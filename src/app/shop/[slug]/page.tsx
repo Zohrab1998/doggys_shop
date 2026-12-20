@@ -7,8 +7,8 @@ import ProductCard from "@/components/product-card";
 import ProductImage from "@/components/product-image";
 import { WishlistButton } from "@/components/wishlist";
 import { fmt } from "@/i18n/config";
-import { getI18n } from "@/i18n/server";
-import { animalTheme, formatPrice } from "@/lib/catalog";
+import { getI18n, getLocale } from "@/i18n/server";
+import { animalTheme, formatPrice, localizeProduct } from "@/lib/catalog";
 import { MIN_ORDER_AMD } from "@/lib/delivery";
 import { prisma } from "@/lib/prisma";
 
@@ -18,15 +18,21 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({ where: { slug }, select: { name: true, description: true } });
-  if (!product) return { title: "Product not found — Doggy's Shop" };
+  const found = await prisma.product.findUnique({
+    where: { slug },
+    select: { name: true, nameHy: true, nameRu: true, description: true, descriptionHy: true, descriptionRu: true },
+  });
+  if (!found) return { title: "Product not found — Doggy's Shop" };
+  const product = localizeProduct(found, await getLocale());
   return { title: `${product.name} — Doggy's Shop`, description: product.description ?? undefined };
 }
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({ where: { slug }, include: { brand: true } });
-  if (!product) notFound();
+  const found = await prisma.product.findUnique({ where: { slug }, include: { brand: true } });
+  if (!found) notFound();
+  const { m, locale } = await getI18n();
+  const product = localizeProduct(found, locale);
 
   const related = await prisma.product.findMany({
     where: { animalType: product.animalType, id: { not: product.id }, inStock: true },
@@ -34,7 +40,6 @@ export default async function ProductPage({ params }: Props) {
     take: 4,
   });
 
-  const { m } = await getI18n();
   const theme = animalTheme(product.animalType);
   const animal = m.animals[product.animalType];
   const category = m.categories[product.category].label;

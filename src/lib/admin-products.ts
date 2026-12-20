@@ -8,7 +8,11 @@ export const IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image
 
 const productSchema = z.object({
   name: z.string().trim().min(2, "Give the product a name.").max(150),
+  nameHy: z.string().trim().max(150).optional(),
+  nameRu: z.string().trim().max(150).optional(),
   description: z.string().trim().max(5000).optional(),
+  descriptionHy: z.string().trim().max(5000).optional(),
+  descriptionRu: z.string().trim().max(5000).optional(),
   priceAmd: z.coerce
     .number({ message: "Enter the price in AMD." })
     .int("The price must be a whole number of AMD.")
@@ -42,7 +46,11 @@ export async function parseProductForm(form: FormData): Promise<ProductInput> {
 
   const parsed = productSchema.safeParse({
     name: text("name") ?? "",
+    nameHy: text("nameHy"),
+    nameRu: text("nameRu"),
     description: text("description"),
+    descriptionHy: text("descriptionHy"),
+    descriptionRu: text("descriptionRu"),
     priceAmd: text("priceAmd"),
     animalType: text("animalType"),
     category: text("category"),

@@ -64,7 +64,11 @@ export async function PATCH(req: Request, { params }: Context) {
           name: input.name,
           // The link to the product page only changes when the name does.
           slug,
+          nameHy: input.nameHy || null,
+          nameRu: input.nameRu || null,
           description: input.description || null,
+          descriptionHy: input.descriptionHy || null,
+          descriptionRu: input.descriptionRu || null,
           priceAmd: input.priceAmd,
           animalType: input.animalType,
           category: input.category,

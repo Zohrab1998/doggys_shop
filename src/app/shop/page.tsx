@@ -54,7 +54,11 @@ export default async function ShopPage({
       ? {
           OR: [
             { name: { contains: q, mode: "insensitive" } },
+            { nameHy: { contains: q, mode: "insensitive" } },
+            { nameRu: { contains: q, mode: "insensitive" } },
             { description: { contains: q, mode: "insensitive" } },
+            { descriptionHy: { contains: q, mode: "insensitive" } },
+            { descriptionRu: { contains: q, mode: "insensitive" } },
             { brand: { name: { contains: q, mode: "insensitive" } } },
           ],
         }

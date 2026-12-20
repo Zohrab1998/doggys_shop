@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { addToCart, getCartOwner, mergeGuestCartIntoUser } from "@/lib/cart-owner";
+import { getLocale } from "@/i18n/server";
+import { localizeProduct } from "@/lib/catalog";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
@@ -18,7 +20,12 @@ export async function GET() {
       orderBy: { createdAt: "asc" },
       include: { product: true },
     });
-    return NextResponse.json({ ok: true, items, isGuest: owner.kind === "guest" });
+    const locale = await getLocale();
+    return NextResponse.json({
+      ok: true,
+      items: items.map((item) => ({ ...item, product: localizeProduct(item.product, locale) })),
+      isGuest: owner.kind === "guest",
+    });
   } catch (error) {
     console.error("[cart] load failed", error);
     return NextResponse.json({ ok: false, message: "Failed to load cart." }, { status: 500 });

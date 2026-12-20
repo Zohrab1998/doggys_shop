@@ -85,3 +85,28 @@ export function slugify(value: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 }
+
+type Translatable = {
+  name: string;
+  nameHy?: string | null;
+  nameRu?: string | null;
+  description?: string | null;
+  descriptionHy?: string | null;
+  descriptionRu?: string | null;
+};
+
+/**
+ * The product's name and description in the visitor's language. Products are entered in
+ * English; an empty Armenian or Russian field falls back to the English text.
+ */
+export function localizeProduct<T extends Translatable>(product: T, locale: string): T {
+  const pick = (base: string | null | undefined, hy?: string | null, ru?: string | null) => {
+    const translated = locale === "hy" ? hy : locale === "ru" ? ru : null;
+    return translated?.trim() ? translated : base;
+  };
+  return {
+    ...product,
+    name: pick(product.name, product.nameHy, product.nameRu) ?? product.name,
+    description: pick(product.description, product.descriptionHy, product.descriptionRu) ?? null,
+  };
+}

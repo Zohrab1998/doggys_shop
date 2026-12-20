@@ -4,11 +4,13 @@ import AddToCartButton from "@/components/add-to-cart-button";
 import ProductImage from "@/components/product-image";
 import { WishlistButton } from "@/components/wishlist";
 import { getI18n } from "@/i18n/server";
-import { animalTheme, formatPrice } from "@/lib/catalog";
+import { animalTheme, formatPrice, localizeProduct } from "@/lib/catalog";
 
 export type ProductCardData = {
   id: string;
   name: string;
+  nameHy?: string | null;
+  nameRu?: string | null;
   slug: string;
   imageUrl: string;
   priceAmd: number;
@@ -17,8 +19,9 @@ export type ProductCardData = {
   inStock: boolean;
 };
 
-export default async function ProductCard({ product }: { product: ProductCardData }) {
-  const { m } = await getI18n();
+export default async function ProductCard({ product: raw }: { product: ProductCardData }) {
+  const { m, locale } = await getI18n();
+  const product = localizeProduct(raw, locale);
   const theme = animalTheme(product.animalType);
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">

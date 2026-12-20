@@ -6,6 +6,7 @@ import { MIN_ORDER_AMD } from "@/lib/delivery";
 import { BUSINESS } from "@/lib/business";
 import { LEGAL, LEGAL_SLUGS } from "@/legal/content";
 import { Mail, MapPin, Phone } from "lucide-react";
+import PaymentLogos from "@/components/payment-logos";
 
 function InstagramIcon() {
   return (
@@ -114,6 +115,9 @@ export default async function SiteFooter() {
             </div>
           ) : null}
         </div>
+      </div>
+      <div className="mx-auto flex max-w-7xl justify-center px-6 pb-6 sm:justify-start">
+        <PaymentLogos label={m.footer.weAccept} />
       </div>
       <p className="border-t border-white/10 py-4 text-center text-xs text-sky-100/50">
         © {new Date().getFullYear()} Doggy&apos;s Shop · {BUSINESS.legalName[locale]} · {BUSINESS.tin} · {m.footer.rights}

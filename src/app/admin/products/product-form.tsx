@@ -8,7 +8,11 @@ import { ANIMAL_TYPE_OPTIONS, CATEGORY_OPTIONS } from "@/lib/catalog";
 export type ProductFormValues = {
   id: string;
   name: string;
+  nameHy: string;
+  nameRu: string;
   description: string;
+  descriptionHy: string;
+  descriptionRu: string;
   priceAmd: number;
   animalType: string;
   category: string;
@@ -59,10 +63,28 @@ export default function ProductForm({ product, brands }: { product?: ProductForm
       <div className="space-y-5">
         <div>
           <label htmlFor="name" className={label}>
-            Product name
+            Product name (English)
           </label>
           <input id="name" name="name" required maxLength={150} defaultValue={product?.name} className={field} />
         </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="nameHy" className={label}>
+              Name in Armenian
+            </label>
+            <input id="nameHy" name="nameHy" maxLength={150} defaultValue={product?.nameHy} className={field} />
+          </div>
+          <div>
+            <label htmlFor="nameRu" className={label}>
+              Name in Russian
+            </label>
+            <input id="nameRu" name="nameRu" maxLength={150} defaultValue={product?.nameRu} className={field} />
+          </div>
+        </div>
+        <p className="-mt-3 text-xs text-brand-navy/60">
+          Fill in all three languages: the bank and Idram require the same information in every language.
+        </p>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
@@ -128,14 +150,42 @@ export default function ProductForm({ product, brands }: { product?: ProductForm
 
         <div>
           <label htmlFor="description" className={label}>
-            Description
+            Description (English)
           </label>
           <textarea
             id="description"
             name="description"
-            rows={6}
+            rows={5}
             maxLength={5000}
             defaultValue={product?.description}
+            className={field}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="descriptionHy" className={label}>
+            Description in Armenian
+          </label>
+          <textarea
+            id="descriptionHy"
+            name="descriptionHy"
+            rows={5}
+            maxLength={5000}
+            defaultValue={product?.descriptionHy}
+            className={field}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="descriptionRu" className={label}>
+            Description in Russian
+          </label>
+          <textarea
+            id="descriptionRu"
+            name="descriptionRu"
+            rows={5}
+            maxLength={5000}
+            defaultValue={product?.descriptionRu}
             className={field}
           />
         </div>
